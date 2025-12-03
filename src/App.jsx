@@ -1,45 +1,23 @@
-import { useState } from "react";
-import { Container, Row, Col, Button } from "react-bootstrap";
-import AddTaskForm from "./components/AddTaskForm";
-import TaskList from "./components/TaskList";
+import { Container, Row, Col, Button } from "react-bootstrap"
+import AddTaskForm from "./components/AddTaskForm"
+import TaskList from "./components/TaskList"
+import { useSelector, useDispatch } from "react-redux"
+import { addTask, deleteTask, toggleCompleted, clearAll } from "./store/tasksSlice"
 
 export default function App() {
-    const [tasks, setTasks] = useState([]);
-
-    const addTask = (task) => {
-        setTasks([
-            ...tasks,
-            {
-                id: Date.now(),
-                title: task.title,
-                body: task.body,
-                completed: false,
-            },
-        ]);
-    };
-
-    const deleteTask = (id) => {
-        setTasks(tasks.filter((t) => t.id !== id));
-    };
-
-    const toggleCompleted = (id) => {
-        setTasks(
-            tasks.map((t) =>
-                t.id === id ? { ...t, completed: !t.completed } : t
-            )
-        );
-    };
-
-    const clearAll = () => {
-        setTasks([]);
-    };
+    const tasks = useSelector(state => state.tasks)
+    const dispatch = useDispatch()
 
     return (
         <Container className="py-4">
             <Row>
                 <Col md={4}>
-                    <AddTaskForm onAdd={addTask} />
-                    <Button variant="danger" className="mt-3" onClick={clearAll}>
+                    <AddTaskForm onAdd={task => dispatch(addTask(task))} />
+                    <Button
+                        variant="danger"
+                        className="mt-3"
+                        onClick={() => dispatch(clearAll())}
+                    >
                         очистити
                     </Button>
                 </Col>
@@ -47,11 +25,11 @@ export default function App() {
                 <Col md={8}>
                     <TaskList
                         tasks={tasks}
-                        onDelete={deleteTask}
-                        onToggle={toggleCompleted}
+                        onDelete={id => dispatch(deleteTask(id))}
+                        onToggle={id => dispatch(toggleCompleted(id))}
                     />
                 </Col>
             </Row>
         </Container>
-    );
+    )
 }
